@@ -2,14 +2,14 @@ name: Check Twitch Drops
 
 on:
   schedule:
-    # Runs daily. The script itself only actually performs a check every
-    # N days (set by check_interval_days in config.json), so this just
-    # needs to run at least as often as your desired interval.
-    - cron: "0 14 * * *"
+    # Every 6 hours (minute 17 avoids GitHub's busiest top-of-hour slot).
+    # Most drop campaigns run only 1-3 days, so checking every few days
+    # misses them. check_interval_days in config.json can stretch this out.
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       force_run:
-        description: "Run the check now, ignoring the check_interval_days schedule"
+        description: "Run the check now, ignoring check_interval_days"
         type: boolean
         default: true
 

@@ -1,6 +1,7 @@
 {
-  "_comment": "check_interval_days controls how often a real check happens (see README). Each entry under 'games' is a display name -> list of twitchdrops.app slugs. Find a slug by visiting twitchdrops.app/game/<slug> - it's the part of the URL after /game/.",
-  "check_interval_days": 2,
+  "_comment": "The GitHub Actions schedule sets how often it checks; check_interval_days can only stretch that out (0 = every run). notify_on_end: also send an update when a campaign ends. Each entry under 'games' is a display name -> list of twitchdrops.app slugs. Find a slug by visiting twitchdrops.app/game/<slug> - it's the part of the URL after /game/.",
+  "check_interval_days": 0,
+  "notify_on_end": false,
   "games": {
    "Fortnite":["fortnite"]
   }

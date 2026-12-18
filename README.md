@@ -11,7 +11,7 @@ connection back to this repo), then follow the setup steps below with your
 own secrets, schedule, and game list.
 
 **If you fork instead of using "Use this template":** GitHub disables
-scheduled workflows on forks by default, so the daily run won't start
+scheduled workflows on forks by default, so the scheduled run won't start
 automatically. Go to your fork's *Actions* tab, and you'll see a banner
 prompting you to enable workflows, click through that and you're set.
 (GitHub also auto-disables scheduled workflows on any public repo, fork or
@@ -35,16 +35,14 @@ resets that clock.)
 3. **Edit `config.json`** to list the games you actually want to track (see
    below) and set your schedule.
 
-4. **The workflow runs automatically** on a daily schedule
-   (`.github/workflows/check-drops.yml`), but only performs an actual check
-   every N days (see "Changing how often it checks" below). It tracks the
-   last check time in `state.json` and skips days in between. This avoids
-   cron's day-of-month quirks, which don't line up to an exact "every N
-   days" cadence on their own.
+4. **The workflow runs automatically** every 6 hours
+   (`.github/workflows/check-drops.yaml`). Most drop campaigns only run for
+   one to three days, so checking every few days tends to miss them. To check
+   more or less often, change the `cron` line in the workflow.
 
-5. **First run**: you'll get one "initial sync" email listing the current
-   state of everything you're tracking. After that, you'll only hear from
-   it when something actually changes.
+5. **First run**: the script records what's active right now and emails you
+   about any campaigns it finds. After that, you'll only hear from it when a
+   new campaign starts (or an existing one changes its dates or rewards).
 
 ## Adding or removing games
 
@@ -71,18 +69,16 @@ pull in future fixes or improvements to the script without conflicts.
 
 ## Changing how often it checks
 
-Set this in `config.json`:
+The `cron` line in `.github/workflows/check-drops.yaml` sets how often the
+check runs (every 6 hours by default). `check_interval_days` in `config.json`
+can stretch that out further: `0` checks on every run, `1` at most once a
+day, and so on.
 
-```json
-{
-  "check_interval_days": <N>
-}
-```
+## Getting an update when a campaign ends
 
-Set `<N>` to whatever cadence you want (e.g. `1` for daily, `3` for every
-three days). The underlying Action already runs daily regardless, this
-setting only controls how often the script decides it's actually due to
-perform a real check.
+Set `"notify_on_end": true` in `config.json` to also get an update when a
+campaign drops off the page. It's off by default, so you only hear about new
+drops.
 
 ## Running a check manually
 
@@ -91,17 +87,21 @@ the check immediately regardless of the scheduled interval.
 
 ## How it decides something "changed", and what the email actually contains
 
-The script fetches a short status line for each game from twitchdrops.app's
-public chatbot API and compares it byte-for-byte to what it saw last time.
-Any difference — a new reward, a changed drop count, an expired campaign —
-triggers an email.
+The script reads each game's full page on twitchdrops.app
+(`twitchdrops.app/game/<slug>`) and pulls out every active campaign: its
+name, dates, which channels it runs on, and its rewards with their watch-time
+or sub requirements. That includes campaigns that only run on specific
+channels, which the short chatbot status line leaves out.
 
-Worth knowing: this status line lists **reward names and watch-time
-requirements** (e.g. "2 rewards — Item A (30m), Item B (1h)"), not the
-**campaign name** shown on the full twitchdrops.app page. If you want that
-level of detail, you'd need to fetch and parse the full game page instead of
-the chatbot endpoint, this template intentionally keeps things simple by using
-the lighter endpoint.
+It compares campaigns by name with what it saw last time. A campaign it
+hasn't seen before, or one whose dates or rewards changed, triggers an email
+listing those campaigns with a link to the game page. The state file is only
+rewritten (and committed) when something changed.
+
+If a page can't be fetched or doesn't look like a twitchdrops.app game page
+anymore (for example after a site redesign), the script leaves its saved
+state alone and fails the run, so GitHub shows a failed workflow instead of
+the tracker quietly missing drops.
 
 ## License
 
