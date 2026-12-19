@@ -1,6 +1,15 @@
 {
-  "last_checked": "2026-12-18T18:16:08.482589+00:00",
+  "last_checked": "2026-12-19T17:10:16.459829+00:00",
   "campaigns": {
-    "fortnite": []
+    "fortnite": [
+      {
+        "name": "Tfue Icon Series",
+        "dates": "Dec 19 \u2013 Dec 30",
+        "channels": [
+          "Tfue"
+        ],
+        "rewards": []
+      }
+    ]
   }
 }
